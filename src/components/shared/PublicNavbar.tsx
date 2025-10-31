@@ -1,9 +1,16 @@
+"use client";
+
 import Link from "next/link";
 import { Button } from "../ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../ui/sheet";
 import { Menu } from "lucide-react";
+import checkAuthStatus from "@/utility/auth";
+
+const { user } = await checkAuthStatus();
 
 const PublicNavbar = () => {
+  const { role } = user || { role: "guest" };
+
   const navItems = [
     { href: "#", label: "Consultation" },
     { href: "#", label: "Health Plans" },
@@ -11,6 +18,11 @@ const PublicNavbar = () => {
     { href: "#", label: "Diagnostics" },
     { href: "#", label: "NGOs" },
   ];
+
+  if (role === "ADMIN") {
+    navItems.push({ href: "/dashboard/admin", label: "Admin Dashboard" });
+  }
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur dark:bg-background/95">
       <div className="max-w-7xl mx-auto flex h-20 items-center justify-between px-4">
@@ -20,7 +32,7 @@ const PublicNavbar = () => {
           </span>
         </Link>
 
-        <nav className="hidden md:flex items-center space-x-6 text-sm font-medium ">
+        <nav className="hidden lg:flex items-center space-x-6 text-sm font-medium ">
           {navItems.map((link) => (
             <Link
               key={link.label}
@@ -32,14 +44,18 @@ const PublicNavbar = () => {
           ))}
         </nav>
 
-        <div className="hidden md:flex items-center space-x-2">
-          <Link href="/login" className="text-lg font-medium">
-            <Button>Login</Button>
-          </Link>
+        <div className="hidden lg:flex items-center space-x-2">
+          {role !== "guest" ? (
+            <Button variant={"outline"}>Logout</Button>
+          ) : (
+            <Link href="/login">
+              <Button>Login</Button>
+            </Link>
+          )}
         </div>
 
         {/* Mobile Menu */}
-        <div className="md:hidden">
+        <div className="lg:hidden">
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="outline">
