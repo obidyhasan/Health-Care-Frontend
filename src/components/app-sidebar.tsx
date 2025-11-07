@@ -7,7 +7,6 @@ import {
   IconInnerShadowTop,
   IconSearch,
   IconSettings,
-  IconUsers,
 } from "@tabler/icons-react";
 import { NavMain } from "@/components/nav-main";
 import { NavSecondary } from "@/components/nav-secondary";
@@ -22,10 +21,6 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import Link from "next/link";
-import checkAuthStatus from "@/utility/auth";
-
-const { user } = await checkAuthStatus();
-const { role } = user || { role: "guest" };
 
 const navMainItems = [
   {
@@ -35,26 +30,11 @@ const navMainItems = [
   },
 ];
 
-if (role === "ADMIN") {
-  navMainItems.push(
-    {
-      title: "Manage Doctors",
-      url: "/dashboard/admin/manage-doctors",
-      icon: IconSettings,
-    },
-    {
-      title: "Manage Patients",
-      url: "/dashboard/admin/manage-patients",
-      icon: IconUsers,
-    }
-  );
-}
-
 const data = {
   user: {
-    name: user?.name,
-    email: user?.email,
-    avatar: user?.imageUrl,
+    name: "",
+    email: "",
+    avatar: "",
   },
   navMain: navMainItems,
   navSecondary: [

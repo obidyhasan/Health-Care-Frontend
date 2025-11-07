@@ -4,12 +4,11 @@ import Link from "next/link";
 import { Button } from "../ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../ui/sheet";
 import { Menu } from "lucide-react";
-import checkAuthStatus from "@/utility/auth";
-
-const { user } = await checkAuthStatus();
+import { useUser } from "@/providers/UserProvider";
 
 const PublicNavbar = () => {
-  const { role } = user || { role: "guest" };
+  const { user } = useUser();
+  const role = user?.role || "guest";
 
   const navItems = [
     { href: "#", label: "Consultation" },
@@ -20,7 +19,7 @@ const PublicNavbar = () => {
   ];
 
   if (role === "ADMIN") {
-    navItems.push({ href: "/dashboard/admin", label: "Admin Dashboard" });
+    navItems.push({ href: "/admin/dashboard", label: "Admin Dashboard" });
   }
 
   return (
