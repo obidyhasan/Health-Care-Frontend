@@ -5,15 +5,17 @@ import z from "zod";
 
 const registerValidationZodSchema = z
   .object({
-    name: z.string().min(1, { error: "Name is required!" }),
+    name: z.string().min(1, { message: "Name is required" }),
     address: z.string().optional(),
-    email: z.email({ error: "Valid email is required" }),
+    email: z.email({ message: "Valid email is required" }),
     password: z
-      .string("Password is required")
+      .string()
       .min(6, {
         error: "Password is required and must be at least 6 characters long",
       })
-      .max(100, { error: "Password must be at most 100 characters long" }),
+      .max(100, {
+        error: "Password must be at most 100 characters long",
+      }),
     confirmPassword: z.string().min(6, {
       error:
         "Confirm Password is required and must be at least 6 characters long",
@@ -62,10 +64,11 @@ export const registerPatient = async (
     };
 
     const newFormData = new FormData();
+
     newFormData.append("data", JSON.stringify(registerData));
 
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/user/create-patient`,
+      "http://localhost:5000/api/v1/user/create-patient",
       {
         method: "POST",
         body: newFormData,

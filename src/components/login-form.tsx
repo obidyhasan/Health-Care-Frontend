@@ -1,18 +1,28 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-
+import { loginUser } from "@/services/auth/loginUser";
 import { useActionState } from "react";
 import { Button } from "./ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "./ui/field";
 import { Input } from "./ui/input";
-import { loginUser } from "@/services/loginUser";
 
-const LoginForm = () => {
+const LoginForm = ({ redirect }: { redirect?: string }) => {
   const [state, formAction, isPending] = useActionState(loginUser, null);
-  console.log("State: ", state);
+
+  const getFieldError = (fieldName: string) => {
+    if (state && state.errors) {
+      const error = state.errors.find((err: any) => err.field === fieldName);
+      return error.message;
+    } else {
+      return null;
+    }
+  };
+
   return (
     <form action={formAction}>
       <FieldGroup>
         <div className="grid grid-cols-1 gap-4">
+          {redirect && <input type="hidden" name="redirect" value={redirect} />}
           {/* Email */}
           <Field>
             <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -21,7 +31,14 @@ const LoginForm = () => {
               name="email"
               type="email"
               placeholder="m@example.com"
+              //   required
             />
+
+            {getFieldError("email") && (
+              <FieldDescription className="text-red-600">
+                {getFieldError("email")}
+              </FieldDescription>
+            )}
           </Field>
 
           {/* Password */}
@@ -32,13 +49,19 @@ const LoginForm = () => {
               name="password"
               type="password"
               placeholder="Enter your password"
+              //   required
             />
+            {getFieldError("password") && (
+              <FieldDescription className="text-red-600">
+                {getFieldError("password")}
+              </FieldDescription>
+            )}
           </Field>
         </div>
         <FieldGroup className="mt-4">
           <Field>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Login.." : "Login"}
+              {isPending ? "Logging in..." : "Login"}
             </Button>
 
             <FieldDescription className="px-6 text-center">
