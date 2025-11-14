@@ -2,6 +2,7 @@
 "use server";
 
 import z from "zod";
+import { loginUser } from "./loginUser";
 
 const registerValidationZodSchema = z
   .object({
@@ -73,11 +74,26 @@ export const registerPatient = async (
         method: "POST",
         body: newFormData,
       }
-    ).then((res) => res.json());
+    );
 
-    return res;
-  } catch (error) {
+    const result = await res.json();
+
+    if (result.success) {
+      await loginUser(_currentState, formData);
+    }
+
+    return result;
+  } catch (error: any) {
+    if (error?.digest?.startsWith("NEXT_REDIRECT")) {
+      throw error;
+    }
     console.log(error);
-    return { error: "Registration failed" };
+    return {
+      success: false,
+      message:
+        process.env.ENVIRONMENT === "development"
+          ? error.message
+          : "Register Failed! Try Again",
+    };
   }
 };
